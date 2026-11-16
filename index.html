@@ -2463,20 +2463,18 @@ $("affiliateNextText").textContent=next;
 }
 
 
-/* 10-DAY LIMITED-TIME OFFER
-   Pakistan time: November 6, 2026 at 2:30 PM through
-   November 16, 2026 at 2:30 PM.
-   Plan 1: Rs. 1,100 - Rs. 400 = Rs. 700
-   Plan 4: Rs. 3,200 - Rs. 700 = Rs. 2,500
+/* 15-DAY LIMITED-TIME OFFER
+   Pakistan time: November 16, 2026 at 4:51 PM through
+   December 1, 2026 at 4:51 PM.
+   Assignment Plan 3: Rs. 2,500 - Rs. 1,000 = Rs. 1,500.
 */
-const PLAN_OFFER_END = Date.parse("2026-11-16T14:30:00+05:00");
+const PLAN_OFFER_END = Date.parse("2026-12-01T16:51:00+05:00");
 
 function getPlanOffer(type,index,regularFee){
   const active = Date.now() < PLAN_OFFER_END;
   let discount = 0;
 
-  if(active && type === "assignment" && index === 0) discount = 400;
-  if(active && type === "assignment" && index === 3) discount = 700;
+  if(active && type === "assignment" && index === 2) discount = 1000;
 
   return {
     active: active && discount > 0,
@@ -2486,14 +2484,12 @@ function getPlanOffer(type,index,regularFee){
   };
 }
 
+/* Expiry only ends the discount. Never reload the page: doing so can
+   interrupt authentication/account loading and create a refresh loop. */
 function updatePlanOfferCountdown(){
   const remaining = PLAN_OFFER_END - Date.now();
   if(remaining <= 0){
     document.querySelectorAll(".offerCountdown").forEach(el=>el.textContent="Offer ended");
-    if(!window.planOfferExpiredReload){
-      window.planOfferExpiredReload = true;
-      setTimeout(()=>location.reload(),1200);
-    }
     return;
   }
   const days = Math.floor(remaining / 86400000);
@@ -2503,6 +2499,7 @@ function updatePlanOfferCountdown(){
   const value = `${days}d ${String(hours).padStart(2,"0")}h ${String(minutes).padStart(2,"0")}m ${String(seconds).padStart(2,"0")}s`;
   document.querySelectorAll(".offerCountdown").forEach(el=>el.textContent=value);
 }
+updatePlanOfferCountdown();
 setInterval(updatePlanOfferCountdown,1000);
 
 function plans(t){
@@ -2510,10 +2507,10 @@ function plans(t){
 return t==="assignment"
 
 ?[
-["Assignment Plan 1",1100,300],
-["Assignment Plan 2",2000,600],
-["Assignment Plan 3",2500,700],
-["Assignment Plan 4",3200,900]
+["Assignment Plan 1",1100,200],
+["Assignment Plan 2",2000,400],
+["Assignment Plan 3",2500,500],
+["Assignment Plan 4",3200,700]
 ]
 
 :[
@@ -2540,7 +2537,7 @@ return `
 <span class="status" style="margin-bottom:8px">AVAILABLE PLAN</span>
 <br>
 <b>${x[0]}</b>
-${offer.active?`<div class="limitedOffer">🔥 10-DAY OFFER · SAVE Rs. ${offer.discount}<span class="offerTimer">⏳ Ends in <span class="offerCountdown">Loading...</span></span></div>`:""}
+${offer.active?`<div class="limitedOffer">🔥 15-DAY OFFER · SAVE Rs. ${offer.discount}<span class="offerTimer">⏳ Ends in <span class="offerCountdown">Loading...</span></span></div>`:""}
 </div>
 
 <span class="fee">
@@ -3276,7 +3273,7 @@ ${offer.active?`
 <b style="text-decoration:line-through;color:#a9dced">Rs. ${offer.regularFee}</b>
 </div>
 <div class="selectedPaymentRow">
-<span>10-day discount</span>
+<span>15-day discount</span>
 <b style="color:#52e19b">− Rs. ${offer.discount}</b>
 </div>
 `:""}
