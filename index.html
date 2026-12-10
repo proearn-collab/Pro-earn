@@ -1027,6 +1027,22 @@ h1{font-size:22px}
 .withdrawLogo{width:44px;height:44px;min-width:44px;border-radius:50%;overflow:hidden;background:#fff;border:2px solid #fff;display:grid;place-items:center;box-shadow:0 3px 10px #0007}
 .withdrawLogo img{width:100%;height:100%;object-fit:cover;display:block}
 
+
+/* PRO EARN creator contest popup */
+.contestOverlay{display:none;position:fixed;inset:0;z-index:500;background:rgba(1,7,18,.88);padding:16px;overflow:auto;align-items:center;justify-content:center}
+.contestOverlay.open{display:flex}
+.contestBox{width:100%;max-width:520px;max-height:92vh;overflow:auto;position:relative;border:1px solid #39739a;border-radius:20px;padding:20px;background:linear-gradient(145deg,#142b45,#081525);box-shadow:0 22px 70px #000b}
+.contestClose{position:absolute;right:13px;top:10px;border:0;background:transparent;color:#fff;font-size:28px;line-height:1;padding:5px 9px}
+.contestBox h2{color:#69d4ff;padding-right:36px;font-size:21px}
+.contestBox p,.contestBox li{font-size:14px;line-height:1.65;color:#d8eafa}
+.contestBox ol{padding-left:22px;margin:9px 0}
+.contestPrizes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
+.contestPrize{border:1px solid #3c6280;background:#0b1d30;border-radius:11px;padding:10px;font-size:13px;color:#eaf8ff}
+.contestPrize b{display:block;color:#53e6a0;font-size:16px;margin-top:3px}
+.contestEmailBtn{display:block;width:100%;border:1px solid #5cff9f;border-radius:13px;padding:14px;margin-top:14px;background:linear-gradient(180deg,#35f48a,#12c96b 62%,#079653);color:#03130b;font-weight:900;font-size:15px;text-align:center;text-decoration:none}
+.contestSupport{margin-top:10px;text-align:center;color:#8fdcff;font-size:12px;word-break:break-word}
+@media(max-width:430px){.contestBox{padding:17px}.contestPrizes{grid-template-columns:1fr 1fr}}
+
 </style>
 </head>
 
@@ -1788,6 +1804,35 @@ Submit Plan for Approval
 </div>
 
 
+
+<!-- PRO EARN CREATOR CONTEST ANNOUNCEMENT -->
+<div id="contestPopup" class="contestOverlay" role="dialog" aria-modal="true" aria-labelledby="contestHeading">
+  <section class="contestBox">
+    <button type="button" class="contestClose" aria-label="Close announcement" onclick="closeContestPopup()">×</button>
+    <h2 id="contestHeading">🎬 PRO EARN VIDEO PROMOTION CONTEST</h2>
+    <p style="margin-top:8px">ProEarn کی تشہیر کے لیے ایک ویڈیو بنائیں اور نقد انعامات جیتنے کا موقع حاصل کریں۔ اپنی ویڈیو Instagram، TikTok یا Facebook پر پوسٹ کریں۔</p>
+    <p style="margin-top:9px"><b>🏆 انعامات</b></p>
+    <div class="contestPrizes">
+      <div class="contestPrize">🥇 پہلی پوزیشن<b>Rs. 10,000</b></div>
+      <div class="contestPrize">🥈 دوسری پوزیشن<b>Rs. 7,000</b></div>
+      <div class="contestPrize">🥉 تیسری پوزیشن<b>Rs. 5,000</b></div>
+      <div class="contestPrize">🏅 چوتھی پوزیشن<b>Rs. 4,000</b></div>
+      <div class="contestPrize">🏅 پانچویں پوزیشن<b>Rs. 3,000</b></div>
+    </div>
+    <p><b>📌 شرکت کا طریقہ:</b></p>
+    <ol>
+      <li>ProEarn ویب سائٹ کے بارے میں ایک تعارفی یا پروموشنل ویڈیو بنائیں۔</li>
+      <li>ویڈیو Instagram، TikTok یا Facebook پر اپ لوڈ کریں۔</li>
+      <li>اپنی ویڈیو کا مکمل URL لنک اور اپنے سوشل میڈیا اکاؤنٹ کی ID تیار رکھیں۔</li>
+      <li>نیچے <b>Send Email</b> پر کلک کریں۔ Gmail میں ای میل کھلے گی؛ اس میں ویڈیو لنک اور سوشل اکاؤنٹ ID درج کرکے ای میل بھیج دیں۔</li>
+    </ol>
+    <p>ایڈمن کو آپ کی انٹری اسی ای میل کے ذریعے موصول ہوگی۔ زیادہ حقیقی engagement (likes، comments، shares اور views) کی بنیاد پر Top 5 winners منتخب کیے جائیں گے۔</p>
+    <p class="muted" style="margin-top:8px">ای میل میں آپ کا ProEarn Member ID اور رجسٹرڈ ای میل خود شامل ہوں گے۔ ویڈیو URL اور سوشل میڈیا ID آپ نے خود درج کرنی ہے۔</p>
+    <a id="contestSendEmail" class="contestEmailBtn" href="#" target="_blank" rel="noopener">✉️ Send Email</a>
+    <div class="contestSupport">Support: support.proearn@gmail.com</div>
+  </section>
+</div>
+
 <script type="module">
 
 import {
@@ -1847,7 +1892,56 @@ try{
 }
 
 let firebaseUser=null;
+
 let userData=null;
+
+/* CREATOR CONTEST ANNOUNCEMENT */
+let contestReopenTimer=null;
+
+function prepareContestEmail(){
+  const memberId=firebaseUser?.uid||"Not available";
+  const memberEmail=firebaseUser?.email||userData?.email||"Not available";
+  const recipient="support.proearn@gmail.com";
+  const subject="PRO EARN Video Promotion Contest Entry";
+  const body=[
+    "Hello PRO EARN Support,",
+    "",
+    "I am submitting my entry for the PRO EARN Video Promotion Contest.",
+    `ProEarn Member ID: ${memberId}`,
+    `Registered Email: ${memberEmail}`,
+    "",
+    "Video URL: [Paste your public video link here]",
+    "Social Media Platform: [Instagram / TikTok / Facebook]",
+    "Social Media Account ID / Username: [Enter your account ID]",
+    "",
+    "Regards"
+  ].join("\n");
+  const gmailUrl="https://mail.google.com/mail/?view=cm&fs=1"
+    +"&to="+encodeURIComponent(recipient)
+    +"&su="+encodeURIComponent(subject)
+    +"&body="+encodeURIComponent(body);
+  const link=document.getElementById("contestSendEmail");
+  if(link) link.href=gmailUrl;
+}
+
+window.closeContestPopup=()=>{
+  const popup=document.getElementById("contestPopup");
+  if(popup) popup.classList.remove("open");
+  // Reopen the announcement automatically two minutes after it is closed.
+  if(contestReopenTimer) clearTimeout(contestReopenTimer);
+  contestReopenTimer=setTimeout(()=>{
+    const app=document.getElementById("app");
+    if(app && app.style.display!=="none") showContestPopup();
+  },120000);
+};
+
+function showContestPopup(){
+  if(contestReopenTimer){clearTimeout(contestReopenTimer);contestReopenTimer=null;}
+  prepareContestEmail();
+  const popup=document.getElementById("contestPopup");
+  if(popup) popup.classList.add("open");
+}
+
 let planRequests=[];
 let workRecords=[];
 let withdrawalRecords=[];
@@ -2291,6 +2385,7 @@ $("authView").style.display="none";
 $("app").style.display="block";
 
 render();
+showContestPopup();
 
 }
 
